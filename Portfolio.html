@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Садриддинов Нуриддин — Фронтенд-разработчик</title>
+<style>
+  /* ---------- Тема: CSS-переменные ---------- */
+  :root {
+    --bg: #F6F3EA;
+    --surface: #FFFDF7;
+    --text: #1B1A1F;
+    --muted: #5E5A66;
+    --border: rgba(27, 26, 31, 0.12);
+    --shadow: 0 10px 30px rgba(40, 30, 20, 0.08);
+    --green: #84D322;
+    --green-ink: #15210A;
+    --violet: #8A5CFF;
+    --violet-ink: #FFFFFF;
+    --radius: 18px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    --bg: #17151C;
+    --surface: #1F1C26;
+    --text: #F6F3EA;
+    --muted: #AFA9B8;
+    --border: rgba(246, 243, 234, 0.12);
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    --green: #84D322;
+    --green-ink: #101A05;
+    --violet: #8A5CFF;
+    --violet-ink: #FFFFFF;
+    color-scheme: dark;
+  }
+
+  /* ---------- База ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.6;
+    transition: background-color .6s var(--ease), color .6s var(--ease);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+  .container { width: min(1120px, 92%); margin-inline: auto; }
+  section { padding: clamp(64px, 10vw, 120px) 0; }
+
+  /* ---------- Reveal при скролле ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .8s var(--ease), transform .8s var(--ease);
+  }
+  .reveal.is-visible { opacity: 1; transform: none; }
+
+  /* ---------- Шапка ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+    transition: background-color .6s var(--ease), border-color .6s var(--ease);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px; gap: 16px;
+  }
+  .logo { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+  .nav-links { display: flex; gap: 22px; font-size: .95rem; color: var(--muted); }
+  .nav-links a { transition: color .3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* Переключатель темы */
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit; font-size: .9rem;
+    transition: transform .3s var(--ease), background-color .4s, border-color .4s;
+  }
+  .theme-toggle:hover { transform: translateY(-1px); }
+  .theme-toggle .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: linear-gradient(90deg, var(--green) 50%, var(--violet) 50%);
+    transition: transform .5s var(--ease);
+  }
+  [data-theme="dark"] .theme-toggle .dot { transform: rotate(180deg); }
+
+  /* ---------- Кнопки ---------- */
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 14px 24px; border-radius: 14px;
+    border: 1px solid transparent; font: inherit; font-weight: 600;
+    cursor: pointer; overflow: hidden; isolation: isolate;
+    transition: transform .35s var(--ease), background-color .35s, color .35s, box-shadow .35s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn-green { background: var(--green); color: var(--green-ink); }
+  .btn-green:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--green) 40%, transparent); }
+  .btn-violet { background: var(--violet); color: var(--violet-ink); }
+  .btn-violet:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--violet) 40%, transparent); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(72px, 12vw, 140px); }
+  .eyebrow {
+    display: inline-block; font-size: .85rem; color: var(--muted);
+    border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px;
+    margin-bottom: 24px; background: var(--surface);
+  }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); font-weight: 800; }
+  .hero h1 span { color: var(--violet); }
+  .hero p {
+    max-width: 58ch; color: var(--muted);
+    font-size: clamp(1rem, 2vw, 1.15rem); margin: 24px 0 36px;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+  /* ---------- Карточки ---------- */
+  .grid { display: grid; gap: 20px; }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    transition: transform .45s var(--ease), border-color .45s, box-shadow .45s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--violet); }
+  .metric { font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 800; line-height: 1; color: var(--green); }
+  .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .section-title { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 14px; }
+  .section-lead { color: var(--muted); max-width: 62ch; margin-bottom: 48px; }
+
+  /* ---------- Стек и интерактивные навыки ---------- */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    font-size: .96rem;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .35s var(--ease), border-color .35s, color .35s, background-color .35s, opacity .3s;
+  }
+  .skill-chip svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--violet);
+    transition: color .35s, transform .35s var(--ease);
+  }
+  .skill-chip:hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .skill-chip:hover svg {
+    color: var(--green);
+  }
+
+  /* Анимация с задержкой 1.2–2 сек при наведении и лёгким подпрыгиванием влево/вправо */
+  .skill-chip.hop-left {
+    animation: skillHopLeft .65s var(--ease) forwards;
+    border-color: var(--green);
+  }
+  .skill-chip.hop-right {
+    animation: skillHopRight .65s var(--ease) forwards;
+    border-color: var(--violet);
+  }
+
+  @keyframes skillHopLeft {
+    0% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(-10px, -11px) scale(1.03); }
+    65% { transform: translate(-6px, -2px) scale(1.01); }
+    82% { transform: translate(-8px, -6px) scale(1.02); }
+    100% { transform: translate(-7px, -4px) scale(1.02); }
+  }
+
+  @keyframes skillHopRight {
+    0% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(10px, -11px) scale(1.03); }
+    65% { transform: translate(6px, -2px) scale(1.01); }
+    82% { transform: translate(8px, -6px) scale(1.02); }
+    100% { transform: translate(7px, -4px) scale(1.02); }
+  }
+
+  /* Затемнение фона и раскрывающийся див-окошко на половину экрана */
+  .skill-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(12, 11, 16, 0.52);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s var(--ease);
+  }
+  .skill-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .skill-modal {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 100;
+    width: min(56vw, 760px);
+    min-height: min(50vh, 520px);
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: clamp(22px, 3.2vw, 36px);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.35) rotate(-6deg);
+    transform-origin: center center;
+    transition:
+      opacity .42s var(--ease),
+      transform .52s var(--ease),
+      background-color .4s,
+      color .4s;
+  }
+  .skill-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  .skill-modal.closing {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.28) rotate(12deg);
+  }
+
+  .skill-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .skill-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .skill-modal-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--violet) 16%, transparent);
+    color: var(--violet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .skill-modal-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .skill-close-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .3s var(--ease), background-color .3s, color .3s, border-color .3s;
+  }
+  .skill-close-btn:hover {
+    background: var(--violet);
+    color: var(--violet-ink);
+    border-color: var(--violet);
+    transform: rotate(90deg);
+  }
+  .skill-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .skill-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--green) 18%, transparent);
+    color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--green) 45%, transparent);
+  }
+  .skill-badge.violet {
+    background: color-mix(in srgb, var(--violet) 16%, transparent);
+    border-color: color-mix(in srgb, var(--violet) 42%, transparent);
+  }
+  .skill-desc {
+    color: var(--muted);
+    margin: 0 0 18px;
+    font-size: .98rem;
+  }
+  .skill-projects-box h4 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+  }
+  .skill-projects-list {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text);
+  }
+  .skill-projects-list li {
+    margin-bottom: 8px;
+    font-size: .95rem;
+  }
+
+  /* ---------- Контакты ---------- */
+  .contact-card { display: flex; flex-direction: column; gap: 18px; }
+  .phone-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .phone {
+    font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: .01em;
+  }
+  .copy-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 12px; padding: 10px 14px; font: inherit; font-size: .9rem; cursor: pointer;
+    transition: border-color .3s, color .3s, transform .3s var(--ease);
+  }
+  .copy-btn:hover { border-color: var(--green); color: var(--green); transform: translateY(-1px); }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+    background: var(--text); color: var(--bg);
+    padding: 12px 20px; border-radius: 12px; font-size: .92rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s var(--ease), transform .4s var(--ease);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: .9rem; }
+  .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .footer-links { display: flex; gap: 18px; }
+
+  /* ---------- Адаптив ---------- */
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .skill-modal {
+      width: 92vw;
+      min-height: 50vh;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#top" class="logo">Садриддинов Нуриддин</a>
+    <nav class="nav-links">
+      <a href="#about">О себе</a>
+      <a href="#experience">Опыт</a>
+      <a href="#stack">Стек</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+      <span class="dot"></span>
+      <span id="themeLabel">День</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero" id="about">
+    <div class="container">
+      <span class="eyebrow reveal">Ташкент, Узбекистан · 19 лет</span>
+      <h1 class="reveal">Нуриддин Садриддинов — <span>фронтенд-разработчик</span></h1>
+      <p class="reveal">Фронтенд-разработчик с годом практики. Верстаю по классике, работаю с React и Vue и использую AI-ассистированную разработку, чтобы быстрее прототипировать и не терять контроль над кодом и архитектурой.</p>
+      <div class="hero-actions reveal">
+        <a href="#contacts" class="btn btn-green">Связаться</a>
+        <a href="#experience" class="btn btn-violet">Смотреть опыт и стек</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Опыт и цифры -->
+  <section id="experience">
+    <div class="container">
+      <h2 class="section-title reveal">Опыт и цифры</h2>
+      <p class="section-lead reveal">Год работы во фронтенде: лендинги, многостраничные сайты и быстрые прототипы с помощью AI. Скорость вайб-кодинга сочетается с ручным контролем структуры и качества кода.</p>
+      <div class="grid grid-4">
+        <div class="card reveal">
+          <div class="metric">1</div>
+          <h3>год во фронтенде</h3>
+          <p>Практика в верстке и разработке интерфейсов.</p>
+        </div>
+        <div class="card reveal">
+          <div class="metric">3</div>
+          <h3>месяца на лендингах</h3>
+          <p>Одностраничные сайты с акцентом на типографику и конверсию.</p>
+        </div>
+        <div class="card reveal">
+          <div class="metric">8</div>
+          <h3>месяцев на сайтах</h3>
+          <p>Полноценные многостраничные проекты из 3–4 страниц.</p>
+        </div>
+        <div class="card reveal">
+          <div class="metric">3</div>
+          <h3>месяца вайб-кодинга</h3>
+          <p>AI-ассистированная разработка и быстрое прототипирование.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Стек -->
+  <section id="stack">
+    <div class="container">
+      <h2 class="section-title reveal">Навыки и стек</h2>
+      <p class="section-lead reveal">Наведите курсор на навык и задержитесь на 1.2–2 секунды для лёгкого отклика, а при нажатии откроется подробное окошко с опытом и проектами.</p>
+      <div class="skills-grid reveal" id="skillsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section id="contacts">
+    <div class="container">
+      <h2 class="section-title reveal">Контакты</h2>
+      <p class="section-lead reveal">Ташкент, Узбекистан. Пишите или звоните — отвечу быстро.</p>
+      <div class="card contact-card reveal">
+        <div class="phone-row">
+          <span class="phone">+998 50 001 3220</span>
+          <button class="copy-btn" id="copyPhone">Копировать номер</button>
+        </div>
+        <div class="hero-actions">
+          <a href="tel:+998500013220" class="btn btn-green">Позвонить</a>
+          <a href="https://t.me/+998500013220" target="_blank" rel="noopener" class="btn btn-ghost">Telegram</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Окошко просмотра навыка -->
+<div class="skill-backdrop" id="skillBackdrop" aria-hidden="true"></div>
+<div class="skill-modal" id="skillModal" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+  <div class="skill-modal-head">
+    <div class="skill-modal-title">
+      <span class="skill-modal-icon" id="skillModalIcon"></span>
+      <h3 id="skillModalTitle">Навык</h3>
+    </div>
+    <button class="skill-close-btn" id="skillCloseBtn" aria-label="Закрыть окно">×</button>
+  </div>
+  <div class="skill-badges">
+    <span class="skill-badge" id="skillStudyPeriod">Учил: 5–6 месяцев</span>
+    <span class="skill-badge violet" id="skillPracticePeriod">Практика: 3–5 месяцев</span>
+  </div>
+  <p class="skill-desc" id="skillModalDesc"></p>
+  <div class="skill-projects-box">
+    <h4>Учебные и начальные проекты:</h4>
+    <ul class="skill-projects-list" id="skillProjectsList"></ul>
+  </div>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> Садриддинов Нуриддин</span>
+    <div class="footer-links">
+      <a href="#about">О себе</a>
+      <a href="#experience">Опыт</a>
+      <a href="#stack">Стек</a>
+      <a href="#contacts">Контакты</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+  // Год в футере
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Тема: переключение и запоминание в памяти страницы
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const label = document.getElementById('themeLabel');
+  let theme = 'light';
+  const applyTheme = (t) => {
+    root.setAttribute('data-theme', t);
+    label.textContent = t === 'dark' ? 'Ночь' : 'День';
+  };
+  applyTheme(theme);
+  toggle.addEventListener('click', () => {
+    theme = theme === 'light' ? 'dark' : 'light';
+    applyTheme(theme);
+  });
+
+  // Копирование номера
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  document.getElementById('copyPhone').addEventListener('click', async () => {
+    const phone = '+998500013220';
+    try {
+      await navigator.clipboard.writeText(phone);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = phone;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  });
+
+  // Данные навыков (без ссылок внутри)
+  const skillsData = [
+    {
+      id: 'html',
+      name: 'HTML',
+      study: 'Учил: 5 месяцев',
+      practice: 'Практика: 4 месяца',
+      desc: 'Базовая разметка страниц, формы, таблицы, мета-теги и правильная структура документа.',
+      projects: [
+        'Простая визитка с биографией и списком интересов',
+        'Учебная анкета регистрации с полями ввода и выбором тарифа',
+        'Базовая страница расписания и каталога товаров'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3l1.5 16.5L12 21l6.5-1.5L20 3H4z"/><path d="M8 8h8l-.5 5H9l.3 3.5L12 17.3l2.2-.8.2-2"/></svg>'
+    },
+    {
+      id: 'html5',
+      name: 'HTML5',
+      study: 'Учил: 6 месяцев',
+      practice: 'Практика: 5 месяцев',
+      desc: 'Семантические теги (header, main, section, article, footer), доступность, встроенное медиа и валидация форм.',
+      projects: [
+        'Семантический новостной портал на несколько разделов',
+        'Страница курса с встроенным видео, аудио и формой заявки',
+        'Многостраничный шаблон блога с корректной структурой заголовков'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>'
+    },
+    {
+      id: 'css',
+      name: 'CSS',
+      study: 'Учил: 5 месяцев',
+      practice: 'Практика: 4 месяца',
+      desc: 'Селекторы, каскад, блочная модель, типографика, цвета, состояния наведения и базовые эффекты.',
+      projects: [
+        'Карточки товаров и тарифные планы со стилизацией кнопок',
+        'Оформление статьи с читаемой типографикой и цитатами',
+        'Стилизация контактной формы и шапки сайта'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><circle cx="12" cy="12" r="2.5"/></svg>'
+    },
+    {
+      id: 'css3',
+      name: 'CSS3',
+      study: 'Учил: 6 месяцев',
+      practice: 'Практика: 5 месяцев',
+      desc: 'Flexbox, CSS Grid, CSS-переменные, плавные переходы, анимации, градиенты и backdrop-filter.',
+      projects: [
+        'Адаптивная сетка галереи и каталога на CSS Grid',
+        'Переключатель светлой и тёмной темы через CSS-переменные',
+        'Лендинг с плавными переходами и анимациями карточек'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>'
+    },
+    {
+      id: 'js',
+      name: 'JavaScript',
+      study: 'Учил: 6 месяцев',
+      practice: 'Практика: 4 месяца',
+      desc: 'Работа с DOM, событиями, массивами и объектами, фильтрация данных, локальное состояние и валидация.',
+      projects: [
+        'Интерактивный список задач с фильтрацией и отметкой выполнения',
+        'Калькулятор стоимости заказа и мини-квиз',
+        'Модальные окна, табы и копирование данных в буфер обмена'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/></svg>'
+    },
+    {
+      id: 'react',
+      name: 'React',
+      study: 'Учил: 6 месяцев',
+      practice: 'Практика: 3 месяца',
+      desc: 'Компонентный подход, props, хуки useState и useEffect, условный рендеринг и передача данных между компонентами.',
+      projects: [
+        'Каталог товаров с поиском, фильтрами и корзиной',
+        'Трекер привычек и заметок на компонентах',
+        'Интерактивный дашборд карточек с состоянием фильтров'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/></svg>'
+    },
+    {
+      id: 'vue',
+      name: 'Vue.js',
+      study: 'Учил: 5 месяцев',
+      practice: 'Практика: 3 месяца',
+      desc: 'Реактивность, директивы v-if, v-for, v-model, вычисляемые свойства и декомпозиция интерфейса на компоненты.',
+      projects: [
+        'Интерактивная форма заказа с мгновенным пересчётом суммы',
+        'Список заметок и задач с поиском и сортировкой',
+        'Мини-приложение карточек вопросов и ответов'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l9 15L21 5h-4l-5 8.5L7 5H3z"/><path d="M7.5 5L12 12.8 16.5 5"/></svg>'
+    },
+    {
+      id: 'adaptive',
+      name: 'Адаптивная верстка',
+      study: 'Учил: 5 месяцев',
+      practice: 'Практика: 5 месяцев',
+      desc: 'Корректное отображение на мобильных экранах, планшетах и десктопах с помощью медиазапросов и гибких сеток.',
+      projects: [
+        'Адаптация многостраничного сайта под экраны от 360px до 1440px',
+        'Мобильная навигация и перестраиваемая сетка карточек',
+        'Адаптивный лендинг услуги с проверкой переполнений'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="12" height="14" rx="2"/><rect x="17" y="9" width="4" height="11" rx="1.5"/></svg>'
+    },
+    {
+      id: 'vibe',
+      name: 'Вайб-кодинг / AI',
+      study: 'Учил: 5 месяцев',
+      practice: 'Практика: 3 месяца',
+      desc: 'Быстрое создание прототипов и UI-концептов с помощью AI-инструментов с последующей проверкой и правкой кода вручную.',
+      projects: [
+        'Быстрый прототип лендинга и интерактивного калькулятора',
+        'Черновой вариант интерфейса с последующей чисткой вёрстки и логики',
+        'Экспериментальные мини-виджеты и страницы-презентации'
+      ],
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>'
+    }
+  ];
+
+  const skillsGrid = document.getElementById('skillsGrid');
+  const backdrop = document.getElementById('skillBackdrop');
+  const modal = document.getElementById('skillModal');
+  const modalIcon = document.getElementById('skillModalIcon');
+  const modalTitle = document.getElementById('skillModalTitle');
+  const studyPeriod = document.getElementById('skillStudyPeriod');
+  const practicePeriod = document.getElementById('skillPracticePeriod');
+  const modalDesc = document.getElementById('skillModalDesc');
+  const projectsList = document.getElementById('skillProjectsList');
+  const closeBtn = document.getElementById('skillCloseBtn');
+
+  let activeChipEl = null;
+
+  skillsData.forEach((skill, idx) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'skill-chip';
+    chip.innerHTML = `${skill.icon}<span>${skill.name}</span>`;
+
+    let hoverTimer = null;
+
+    chip.addEventListener('mouseenter', (e) => {
+      clearTimeout(hoverTimer);
+      chip.classList.remove('hop-left', 'hop-right');
+
+      const rect = chip.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const fromLeftSide = e.clientX <= centerX;
+      // Задержка 1.2–2 секунды перед появлением анимации
+      const delayMs = 1200 + ((idx * 130) % 801);
+
+      hoverTimer = setTimeout(() => {
+        void chip.offsetWidth;
+        chip.classList.add(fromLeftSide ? 'hop-left' : 'hop-right');
+      }, delayMs);
+    });
+
+    chip.addEventListener('mouseleave', () => {
+      clearTimeout(hoverTimer);
+      chip.classList.remove('hop-left', 'hop-right');
+    });
+
+    chip.addEventListener('click', () => {
+      clearTimeout(hoverTimer);
+      chip.classList.remove('hop-left', 'hop-right');
+      openSkillModal(skill, chip);
+    });
+
+    skillsGrid.appendChild(chip);
+  });
+
+  function openSkillModal(skill, chipEl) {
+    if (activeChipEl && activeChipEl !== chipEl) {
+      activeChipEl.style.opacity = '';
+    }
+    activeChipEl = chipEl;
+    // Выбранный навык стирается / скрывается при переходе на передний план
+    chipEl.style.opacity = '0';
+
+    modalIcon.innerHTML = skill.icon;
+    modalTitle.textContent = skill.name;
+    studyPeriod.textContent = skill.study;
+    practicePeriod.textContent = skill.practice;
+    modalDesc.textContent = skill.desc;
+    projectsList.innerHTML = '';
+    skill.projects.forEach((proj) => {
+      const li = document.createElement('li');
+      li.textContent = proj;
+      projectsList.appendChild(li);
+    });
+
+    modal.classList.remove('closing');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => {
+      modal.classList.add('open');
+    });
+  }
+
+  function closeSkillModal() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.classList.add('closing');
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+
+    // Возвращаем див навыка на изначальную позицию при закрытии на крестик
+    if (activeChipEl) {
+      activeChipEl.style.opacity = '1';
+      activeChipEl.classList.remove('hop-left', 'hop-right');
+      activeChipEl.style.transform = 'scale(1.04)';
+      setTimeout(() => {
+        if (activeChipEl) activeChipEl.style.transform = '';
+      }, 300);
+    }
+
+    setTimeout(() => {
+      modal.classList.remove('closing');
+    }, 450);
+  }
+
+  closeBtn.addEventListener('click', closeSkillModal);
+  backdrop.addEventListener('click', closeSkillModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSkillModal();
+  });
+
+  // Reveal при скролле
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+</script>
+</body>
+</html>
